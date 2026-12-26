@@ -48,7 +48,7 @@ pip install pandas python-calamine
 python proceso/preparar_datos.py COBERTURA.xlsx TRANSICIONES.xlsx salida/ --comparar datos/
 ```
 
-La última opción contrasta el resultado con los datos incluidos. En la versión 2.0 se compararon 1.053.725 valores. Las áreas de municipios, departamentos, cuencas, biomas y regiones son idénticas. En las transiciones, la mayor diferencia es de 1 ha y se debe al redondeo de cambios muy pequeños.
+La última opción contrasta el resultado con los datos incluidos. Se compararon 1.053.725 valores. Las áreas de municipios, departamentos, cuencas, biomas y regiones son idénticas. En las transiciones, la mayor diferencia es de 1 ha y se debe al redondeo de cambios muy pequeños.
 
 `proceso/cruce_territorios.csv` relaciona los nombres de MapBiomas con los códigos DANE. `proceso/preparar_limites.py` prepara el mapa.
 
@@ -61,7 +61,7 @@ La última opción contrasta el resultado con los datos incluidos. En la versió
 | Puntos porcentuales | A₂ / total₂ − A₁ / total₁, por 100 |
 | Tasa anual | ln(A₂ / A₁) / años × 100 (Puyravaud, 2003) |
 | Ruido de la serie (σ) | 1,4826 × mediana de \|xₜ − media móvil de 5 años\| (Rousseeuw y Croux, 1993) |
-| Solidez | Sólido: \|Δ\| ≥ 3σ y al menos 0,5 % del área inicial. Indicativo: \|Δ\| ≥ 1,5σ. No concluyente: menos de 1,5σ. No evaluable: promedio menor de 50 ha |
+| Solidez | Sólido: \|Δ\| ≥ 3σ y al menos 0,5 % del área inicial. Indicativo: \|Δ\| ≥ 1,5σ. No concluyente: menos de 1,5σ. No evaluable: promedio menor de 50 ha. Si el signo se invierte en la prueba de años vecinos, baja un nivel. Un cambio de menos de cuatro años que termina en 2025 llega, como máximo, a indicativo |
 | Prueba de años vecinos | El cambio se recalcula corriendo un año el inicio y el final |
 
 La clasificación de solidez es un criterio propio del visor, no de MapBiomas. Mide si el cambio supera el vaivén de la serie. No mide la exactitud del mapa.
@@ -76,7 +76,7 @@ Ver `LICENCIAS.md`. En resumen: código MIT, textos y gráficas CC BY-SA 4.0, da
 
 ## Cómo citar
 
-Quintero Garzon, F. (2026). *La tierra que cambia: visor de cobertura y uso del suelo de Colombia* (Versión 2.0) [Aplicación web]. https://faiberquintero.github.io/la-tierra-que-cambia/
+Quintero Garzon, F. (2026). *La tierra que cambia: visor de cobertura y uso del suelo de Colombia* (Versión 2.1) [Aplicación web]. https://faiberquintero.github.io/la-tierra-que-cambia/
 
 ## Contacto
 

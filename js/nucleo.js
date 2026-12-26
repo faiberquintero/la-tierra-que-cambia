@@ -19,7 +19,7 @@ export const AUTOR = {
   ],
 };
 export const VISOR = {
-  nombre: 'La tierra que cambia', sub: 'Visor de cobertura y uso del suelo de Colombia', version: '2.0', anio: 2026, licencia: 'CC BY-SA 4.0',
+  nombre: 'La tierra que cambia', sub: 'Visor de cobertura y uso del suelo de Colombia', version: '2.1', anio: 2026, licencia: 'CC BY-SA 4.0',
   // Dirección pública del visor y de su código. En otro sitio propio se usa la dirección real de la página.
   codigo: 'https://github.com/faiberquintero/la-tierra-que-cambia',
   enlace: window.claude || !/^https?:/.test(location.protocol) || /claude/.test(location.hostname) ? 'https://faiberquintero.github.io/la-tierra-que-cambia/' : location.origin + location.pathname.replace(/index\.html$/, ''),
@@ -192,9 +192,9 @@ export function vaiven(v) {
 export const serie = (t, q) => q.includes('.') ? (t.s[q] ?? cero()) : t.g[q];
 export const vaDe = (t, q) => t.va[q] ??= vaiven(serie(t, q));
 export const FIR = {
-  firme:   { n: 'Firme', l: 'Dato firme', t: 'Sólido', c: '#1f8a55', luz: 0, d: 'El cambio es claramente mayor que el vaivén normal de los datos.' },
-  cuidado: { n: 'Con cuidado', l: 'Dato para tomar con cuidado', t: 'Indicativo', c: '#c98a00', luz: 1, d: 'El cambio supera el vaivén normal, pero por poco. Conviene confirmarlo.' },
-  nocon:   { n: 'No concluyente', l: 'Dato no concluyente', t: 'No concluyente', c: '#c23b34', luz: 2, d: 'El cambio cabe dentro del vaivén normal. No alcanza para afirmar que algo cambió.' },
+  firme:   { n: 'Firme', l: 'Dato firme', t: 'Sólido', c: '#1f8a55', luz: 0, d: 'El cambio es claramente mayor que el vaivén normal de los datos y se mantiene al mover un año las fechas.' },
+  cuidado: { n: 'Con cuidado', l: 'Dato para tomar con cuidado', t: 'Indicativo', c: '#c98a00', luz: 1, d: 'El cambio supera el vaivén por poco, se invierte al mover un año las fechas o es muy reciente. Conviene confirmarlo.' },
+  nocon:   { n: 'No concluyente', l: 'Dato no concluyente', t: 'No concluyente', c: '#c23b34', luz: 2, d: 'El cambio cabe dentro del vaivén normal, o apenas lo supera y se invierte al mover un año las fechas. No alcanza para afirmar que algo cambió.' },
   peq:     { n: 'Muy pequeño', l: 'Área muy pequeña', t: 'No evaluable', c: '#7d888e', luz: 3, d: 'Hay menos de 50 hectáreas. Es muy poco para medirlo bien desde un satélite.' },
 };
 export function firmeza(t, q, i, j) {
@@ -202,7 +202,13 @@ export function firmeza(t, q, i, j) {
   if ((v[i] + v[j]) / 2 < 50) return 'peq';
   const d = Math.abs(v[j] - v[i]), r = d / Math.max(vaDe(t, q), 0.5);
   // Un cambio menor al 0,5 % de la cobertura nunca llega a verde, aunque la serie sea muy estable.
-  return r >= 3 && d >= 0.005 * v[i] ? 'firme' : r >= 1.5 ? 'cuidado' : 'nocon';
+  const f = r >= 3 && d >= 0.005 * v[i] ? 'firme' : r >= 1.5 ? 'cuidado' : 'nocon';
+  if (f === 'nocon') return f;
+  // El último mapa pasa por menos filtros: un cambio corto que termina ahí nunca llega a verde.
+  if (j - i < 4) return j === ULT ? 'cuidado' : f;
+  // Prueba de años vecinos: si el cambio se invierte al mover un año las fechas, baja un nivel.
+  const g = rango(t, q, i, j);
+  return g.igual === g.n ? f : f === 'firme' ? 'cuidado' : 'nocon';
 }
 export function cambio(t, q, i, j) {
   const v = serie(t, q), a = v[i], b = v[j], d = b - a;

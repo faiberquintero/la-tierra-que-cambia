@@ -12,12 +12,12 @@ const minus = s => s.charAt(0).toLowerCase() + s.slice(1);
 const aprox = d => !TEC && Math.abs(d) >= 5 ? `, unas ${canchas(d)} canchas de fútbol` : '';
 const cierre = {
   firme: 'El dato es firme: supera con claridad el vaivén normal de las mediciones.',
-  cuidado: 'Es un dato para tomar con cuidado: supera por poco el vaivén normal de las mediciones.',
-  nocon: 'La diferencia cabe en el vaivén normal de las mediciones, así que no alcanza para afirmar que hubo un cambio.',
+  cuidado: 'Es un dato para tomar con cuidado: supera por poco el vaivén normal de las mediciones, se invierte al mover un año las fechas o es muy reciente.',
+  nocon: 'La diferencia no se distingue bien del vaivén normal de las mediciones, así que no alcanza para afirmar que hubo un cambio.',
   peq: 'Es un área muy pequeña para medirla bien desde un satélite.',
 };
 
-const cierreTec = { firme: 'Cambio sólido: supera tres veces el ruido interanual de la serie.', cuidado: 'Cambio indicativo: está entre 1,5 y 3 veces el ruido interanual.', nocon: 'Cambio no concluyente: no supera 1,5 veces el ruido interanual.', peq: 'Área menor de 50 ha: no evaluable.' };
+const cierreTec = { firme: 'Cambio sólido: supera tres veces el ruido interanual de la serie.', cuidado: 'Cambio indicativo: está entre 1,5 y 3 veces el ruido interanual, no conserva el signo en la prueba de años vecinos o es muy reciente.', nocon: 'Cambio no concluyente: no se distingue del ruido interanual o no conserva el signo en la prueba de años vecinos.', peq: 'Área menor de 50 ha: no evaluable.' };
 export function frase(t, g, i, j, conCierre = true) {
   const c = cambio(t, g, i, j);
   if (c.a < 0.5 && c.b < 0.5) return `MapBiomas no registra ${G[g].n.toLowerCase()} ${t.en} ${per(i, j)}.`;
@@ -307,7 +307,7 @@ export const LIMITES = [
   ['Lo pequeño desaparece.', 'Se eliminan los parches de menos de media hectárea. Por eso las quebradas angostas y los lotes pequeños casi no se ven.'],
   ['El café no aparece por separado.', 'Suele quedar dentro de «mezcla de cultivos y pastos». Con mucha sombra, puede confundirse con bosque.'],
   ['Hay años con menos imágenes.', 'Para 1992 a 1995 no hubo imágenes y MapBiomas repitió el dato del año anterior. Los cambios de esos años pueden aparecer corridos.'],
-  ['El último año es menos estable.', 'El primer y el último año no pasan por el filtro de frecuencia de MapBiomas. Por eso conviene mirar también la prueba de años vecinos.'],
+  ['El último año es menos estable.', 'El primer y el último año no pasan por todos los filtros de MapBiomas. En la Colección 4, los cambios de bosque de los municipios entre 2024 y 2025 suman 1,8 veces los de un año típico de la década anterior. Por eso, un cambio de menos de cuatro años que termina en 2025 nunca sale en verde.'],
   ['Las colecciones no se mezclan.', 'Cada colección nueva rehace toda la serie y reemplaza a la anterior. Una misma cifra puede cambiar bastante entre colecciones, así que siempre hay que citar cuál se usó.'],
 ];
 export const USOS = [
@@ -352,9 +352,9 @@ export const referencias = () => [
   'Congreso de la República de Colombia. (2022, 5 de noviembre). Ley 2273 de 2022. Diario Oficial 52.209. https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=129713',
   'Corte Constitucional de Colombia. (2024, 28 de agosto). Sentencia C-359 de 2024 (M. P. Jorge Enrique Ibáñez Najar). https://www.corteconstitucional.gov.co/relatoria/2024/c-359-24.htm',
   'Departamento Administrativo Nacional de Estadística. (2018). Marco Geoestadístico Nacional 2018 [Conjunto de datos]. https://geoportal.dane.gov.co/',
+  'Fundación Gaia Amazonas. (2026). Documento de bases teóricas de algoritmo (ATBD) MapBiomas Colombia Colección 4: apéndice Colombia, Colección 4 de mapas anuales de cobertura y uso del suelo de Colombia. https://colombia.mapbiomas.org/descargas/documentos-descriptivos-del-metodo-atbd/',
   cita(),
   'Guerra Gómez, J. A. (s. f.). geo-colombia (Versión 0.1.0) [Paquete de software]. https://github.com/john-guerra/geoColombia',
-  'MapBiomas Colombia. (2026). Apéndice Colombia: documento de bases teóricas del algoritmo (ATBD), Colección 4. Fundación Gaia Amazonas. https://colombia.mapbiomas.org/',
   'MapBiomas Colombia. (s. f.). Términos de uso. Fundación Gaia Amazonas. https://colombia.mapbiomas.org/terminos-de-uso/',
   'Ministerio de Ambiente y Desarrollo Sostenible. (2012, 2 de agosto). Decreto 1640 de 2012. Diario Oficial 48.510. https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=49987',
   'Puyravaud, J.-P. (2003). Standardizing the calculation of the annual rate of deforestation. Forest Ecology and Management, 177(1-3), 593-596. https://doi.org/10.1016/S0378-1127(02)00335-3',
