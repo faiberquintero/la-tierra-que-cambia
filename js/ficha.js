@@ -29,9 +29,9 @@ function componer(t, L) {
   const nom = t.nivel === 'pais' ? 'Colombia' : t.nombre, ts = [33, 28, 24, 20].find(s => L.mide(nom, s, true) <= A) ?? 18; L.text(M, 70, nom, { s: ts, b: true, c: '#ffffff' });
   L.text(M, 95, `Cómo cambió la tierra entre ${ANIOS[0]} y ${ANIOS[ULT]}. Área mapeada: ${ha(t.total[ULT])}.`, { s: 13.5, c: '#cfe2d9' });
   // Tres cifras
-  const caja = (k, tit, num, sub, c, f) => { const w = (A - 24) / 3, x = M + k * (w + 12); L.rect(x, 134, w, 92, '#f1f6f3', 9); L.rect(x, 134, 7, 92, c); L.text(x + 18, 154, tit, { s: 12, c: '#51665f' }); const s = [25, 21, 18].find(z => L.mide(num, z, true) < w - 48) ?? 15; L.text(x + 18, 184, num, { s, b: true, c: '#17342c' }); L.parrafo(x + 18, 203, sub, w - 28, { s: 11, c: '#33514a', al: 13.5, max: 2 }); if (f) L.luz(x + w - 24, 144, f); };
+  const caja = (k, tit, num, sub, c) => { const w = (A - 24) / 3, x = M + k * (w + 12); L.rect(x, 134, w, 92, '#f1f6f3', 9); L.rect(x, 134, 7, 92, c); L.text(x + 18, 154, tit, { s: 12, c: '#51665f' }); const s = [25, 21, 18].find(z => L.mide(num, z, true) < w - 30) ?? 15; L.text(x + 18, 184, num, { s, b: true, c: '#17342c' }); L.parrafo(x + 18, 203, sub, w - 28, { s: 11, c: '#33514a', al: 13.5, max: 2 }); };
   caja(0, `Bosque en ${ANIOS[ULT]}`, ha(b.b), `${n1(parte(t, '1', ULT))} de cada 100 hectáreas.`, G[1].c);
-  caja(1, 'Cambio del bosque en diez años', b.f === 'peq' ? '—' : haS(b.d), b.f === 'peq' ? 'Muy poca área para medirlo.' : `${pctS(b.pct)}. ${FIR[b.f].l}.`, b.d < 0 ? '#b4532a' : '#2b6f9e', b.f === 'peq' ? null : b.f);
+  caja(1, 'Cambio del bosque en diez años', b.f === 'peq' ? '—' : haS(b.d), b.f === 'peq' ? 'Muy poca área para medirlo.' : `${pctS(b.pct)}. ${FIR[b.f].l}.`, b.d < 0 ? '#b4532a' : '#2b6f9e');
   caja(2, '¿Dónde actuar primero?', PRIO[P.k].n, P.k === 'sin' ? 'El cambio no se distingue del vaivén.' : P.k === 'poco' ? 'Hay menos de 50 ha de bosque.' : { mas: 'La pérdida se aceleró.', nueva: 'La pérdida es reciente.', igual: 'La pérdida sigue al mismo ritmo.', menos: 'La pérdida perdió velocidad.', giro: 'Antes disminuía.', sube: 'Antes no disminuía.', nada: '' }[P.r], PRIO[P.k].c);
   // Mapa o franja grande, y los cien cuadros
   const y0 = 252, conMapa = t.nivel === 'pais' || (t.dc && !t.ind && !t.resto), m = { modo: 'cambio', g: '1', i: ULT - 10, j: ULT };
@@ -58,8 +58,7 @@ function componer(t, L) {
   L.text(x, 1096, `${AUTOR.nombre} · ${AUTOR.personal} · ${new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}`, { s: 10.2, c: '#51665f' });
 }
 const partir = (mide, s, a, z, b) => { const l = []; let c = ''; for (const w of String(s).split(' ')) { const n = c ? c + ' ' + w : w; if (c && mide(n, z, b) > a) { l.push(c); c = w; } else c = n; } if (c) l.push(c); return l; };
-const LUCES = ['#35d98a', '#ffc533', '#ff6156'];
-const comunes = L => { L.lineas = (s, a, z, b) => partir(L.mide, s, a, z, b); L.parrafo = (x, y, s, a, o) => { let l = L.lineas(s, a, o.s, o.b); if (o.max && l.length > o.max) { l = l.slice(0, o.max); l[o.max - 1] = l[o.max - 1].replace(/[ ,.;]*\S*$/, '…'); } l.forEach((t, k) => L.text(x, y + k * o.al, t, o)); return l.length; }; L.luz = (x, y, f) => { const on = FIR[f].luz; L.rect(x, y, 14, 32, '#1c2e28', 5); for (let k = 0; k < 3; k++) L.circ(x + 7, y + 6 + k * 10, 3.7, on === k ? LUCES[k] : '#566a63'); }; return L; };
+const comunes = L => { L.lineas = (s, a, z, b) => partir(L.mide, s, a, z, b); L.parrafo = (x, y, s, a, o) => { let l = L.lineas(s, a, o.s, o.b); if (o.max && l.length > o.max) { l = l.slice(0, o.max); l[o.max - 1] = l[o.max - 1].replace(/[ ,.;]*\S*$/, '…'); } l.forEach((t, k) => L.text(x, y + k * o.al, t, o)); return l.length; }; return L; };
 
 /* ---------- pantalla e imagen ---------- */
 let lz = null; const medir = (s, z, b) => { lz ??= document.createElement('canvas').getContext('2d'); lz.font = `${b ? 700 : 400} ${z}px Arial, Helvetica, sans-serif`; return lz.measureText(s).width * 1.02; };

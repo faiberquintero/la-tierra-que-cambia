@@ -170,12 +170,12 @@ function intencion(tx, a, tm) {
 }
 
 /* ---------- interpretar ---------- */
-export function interpretar(texto, ctx = null, aca = '41206', fija = null) {
+export function interpretar(texto, ctx = null, aca = 'CO', fija = null) {
   const tk = trozos(texto), txt = tk.map(t => t.l).join(' '), P = { texto, notas: [], temas: [] };
   if (!tk.length) return { ...P, k: 'vacia' };
   if (/^(hola|buen[oa]s( (dias|tardes|noches))?|ayuda|gracias|como funciona( esto)?|que puedo preguntar(te)?|que sabes( hacer)?)$/.test(txt)) return { ...P, k: 'ayuda' };
   const rk = /\b(mas|menos|mayor|menor)\b/.test(txt) && /\b(que|cual|cuales|donde|top)\b/.test(txt), a = anios(` ${txt} `);
-  let { m, usado } = lugares(tk, txt, rk && !/\bcuenca (del?|la)\b/.test(txt)); const mio = m.find(M => M.ids[0] === '*'); if (mio) mio.ids = [aca];
+  let { m, usado } = lugares(tk, txt, rk && !/\bcuenca (del?|la)\b/.test(txt)); const mio = m.find(M => M.ids[0] === '*'); if (mio && aca === 'CO') return { ...P, k: 'cual' }; if (mio) mio.ids = [aca];
   if (fija) for (const M of m) if (M.ids.includes(fija) || M.s === 'colombia' && fija === '41206') M.ids = [fija];
   const tx = ` ${tk.map((t, k) => usado[k] ? '_' : t.l).join(' ')} `, tm = temasDe(tx); let k = intencion(tx, a, tm), sigue = /^y\b/.test(txt);
   if (!m.length) { const p = parecido(tk, usado); if (p.M) { m = [p.M]; if (fija && p.M.ids.includes(fija)) p.M.ids = [fija]; } else if (p.falta) P.falta = p.falta; }
@@ -217,10 +217,10 @@ const LUZ = c => c.f;
 function gente(t, uni) { return uni === 'dep' ? DEP : ['cuenca', 'region', 'bioma'].includes(uni) ? ZONAS.filter(z => z.tipo === uni) : t.dc ? delDep(t.dc) : MUN.filter(m => !m.ind && !m.resto); }
 const NU = { mun: ['municipio', 'municipios'], dep: ['departamento', 'departamentos'], cuenca: ['cuenca', 'cuencas'], region: ['región', 'regiones'], bioma: ['bioma', 'biomas'] };
 const enD = (t, uni) => uni !== 'mun' || t.nivel === 'pais' || !t.dc ? 'en el país' : t.dc === '11' ? 'en Bogotá' : `en ${T('D' + t.dc).nombre.replace('Departamento de ', '')}`;
-const EJ = ['¿Cuánto bosque perdió Colombia, Huila, en los últimos 10 años?', '¿Qué municipios del Caquetá perdieron más bosque?', '¿Cuánta minería hay en Antioquia?', '¿En qué se convirtió el bosque de San Vicente del Caguán?', 'Compara Pitalito con Garzón', '¿Dónde creció más la palma desde 2015?', '¿Cuánto páramo tiene Boyacá?', '¿Qué es la mezcla de cultivos y pastos?'];
+const EJ = ['¿Cuánto bosque perdió Antioquia en los últimos 10 años?', '¿Qué municipios del Caquetá perdieron más bosque?', '¿Cuánta minería hay en el Chocó?', '¿En qué se convirtió el bosque de San Vicente del Caguán?', 'Compara Tumaco con Quibdó', '¿Dónde creció más la palma desde 2015?', '¿Cuánto páramo tiene Boyacá?', '¿Qué es la mezcla de cultivos y pastos?'];
 export const EJEMPLOS = EJ;
 
-export async function responder(texto, ctx = null, aca = '41206', fija = null) {
+export async function responder(texto, ctx = null, aca = 'CO', fija = null) {
   if (fija && /^[HBR]\d/.test(fija) || /cuenca|bioma|regi[oó]n|amazon[ií]a|andin|andes|caribe|orinoqu|orinoco|llanos|pac[ií]fic|costa/i.test(texto) || ctx?.ts?.some(i => T(i)?.nivel === 'zona')) await conZonas().catch(() => {});
   const P = interpretar(texto, ctx, aca, fija), R = { P, p: [], ent: [], seguir: [], tablas: [], figs: [] };
   const t = P.ts?.length ? T(P.ts[0]) : null, { q, i, j } = P;
@@ -228,10 +228,11 @@ export async function responder(texto, ctx = null, aca = '41206', fija = null) {
   if (P.k === 'vacia') { R.p.push('Escribe una pregunta. Por ejemplo, elige una de las de abajo.'); R.seguir = EJ.slice(0, 4); return R; }
   if (P.k === 'ayuda') { R.p.push('Pregunta por un lugar, una cobertura y unos años. Puedo decirte cuánto hay, cuánto cambió, dónde cambió más, en qué se convirtió y qué tan seguro es el dato.'); R.seguir = EJ.slice(0, 6); return R; }
   if (P.k === 'fuera') { R.p.push(P.f[1]); if (P.f[2]) R.enlace = P.f[2]; R.p.push('Sí puedo decirte cuánto cambiaron los bosques, los cultivos, el agua, las minas y otras coberturas.'); R.seguir = EJ.slice(0, 3); return R; }
+  if (P.k === 'cual') { R.p.push('Todavía no has elegido un lugar. Escribe el nombre de tu municipio o departamento en la pregunta, o búscalo en «Mi territorio».'); R.sin = true; R.seguir = EJ.slice(0, 3); return R; }
   if (P.k === 'elegir') { R.p.push(`Hay varios lugares con ese nombre. ¿Cuál quieres ver?`); R.opciones = lista(P.ids).map(o => ({ ...o, a: P.amb })); return R; }
   if (P.k === 'sinanios') { R.p.push(`No hay datos de esos años. La serie de MapBiomas empieza en ${Y0} y llega hasta ${Y1}.`); R.sin = true; R.seguir = P.ts?.length ? [`¿Cuánto cambió el bosque ${T(P.ts[0]).en} desde ${Y0}?`] : EJ.slice(0, 2); return R; }
   if (P.k === 'falta') { R.p.push(`No encontré un lugar llamado «${P.falta}». Revisa cómo se escribe, o búscalo con su departamento.`); R.sin = true; R.seguir = EJ.slice(0, 3); return R; }
-  if (P.vereda) { R.p.push('Estos datos llegan hasta el municipio. No puedo separar una vereda, un corregimiento ni una finca.'); if (P.ts.length && P.ts[0] !== 'CO') R.p.push(`Esto es lo que pasa en todo el municipio o departamento.`); else { R.sin = true; R.seguir = ['¿Cuánto bosque perdió Pitalito?', '¿Qué ha cambiado en el Huila?']; return R; } }
+  if (P.vereda) { R.p.push('Estos datos llegan hasta el municipio. No puedo separar una vereda, un corregimiento ni una finca.'); if (P.ts.length && P.ts[0] !== 'CO') R.p.push(`Esto es lo que pasa en todo el municipio o departamento.`); else { R.sin = true; R.seguir = ['¿Cuánto bosque perdió Puerto Gaitán?', '¿Qué ha cambiado en Nariño?']; return R; } }
   if (P.k === 'definir') {
     const g = GLOS.find(e => e[0].test(limpia(texto))); if (g && !(P.temas[0]?.q?.includes('.') && !/mezcla|mosaico/.test(limpia(texto)))) { R.titulo = g[1]; R.p.push(g[2]); }
     else { R.titulo = nT(q); R.p.push(`${G[q].ex}${q.includes('.') ? '' : ` Es uno de los grupos en que MapBiomas reparte la tierra.`}`); const c = T('CO'); R.p.push(`En ${Y1} había ${ha(serie(c, q)[ULT])} en el país.`); R.p.push(...P.notas); R.seguir = [`¿Dónde hay más ${de(q)}?`, `¿Cuánto ha cambiado ${G[q].a} desde ${Y0}?`]; R.tema = q; }

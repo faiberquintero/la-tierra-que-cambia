@@ -1,6 +1,6 @@
 // Uso sin internet. La página y el código se piden primero a la red, para tener siempre la versión nueva; los datos, las
 // librerías y las letras se toman de la copia guardada. Al cambiar de versión se borra la copia anterior.
-const V = 'tierra-3.0-c';
+const V = 'tierra-3.0-e';
 const LISTA = ['./', 'index.html', 'css/estilo.css', 'icono.svg', 'icono-192.png', 'manifest.webmanifest', ...['app', 'nucleo', 'graficas', 'textos', 'mapas', 'informe', 'hallazgos', 'ficha', 'tiempo', 'preguntas'].map(n => `js/${n}.js`), ...['d3.min', 'topojson-client.min', 'jspdf.umd.min', 'jspdf.plugin.autotable.min', 'docx.umd', 'jszip.min', 'qrcode'].map(n => `lib/${n}.js`), ...['bricolage', 'atkinson-400', 'atkinson-700'].map(n => `letras/${n}.woff2`), ...['municipios', 'transiciones', 'zonas', 'transiciones-zonas', 'letras', 'colombia.topo'].map(n => `datos/${n}.json`)];
 const FIJO = /\/(datos|lib|letras)\//;
 self.addEventListener('install', () => self.skipWaiting());

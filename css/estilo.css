@@ -64,6 +64,7 @@ select,input[type=search]{width:100%;min-height:46px;padding:9px 13px;border:1.5
 .pie-g a{display:inline-block;padding:5px 0}summary{padding:4px 0}.png{min-height:40px;flex:none;border:1.5px solid var(--linea);background:#fff;border-radius:9px;padding:6px 11px;font-size:.86rem;cursor:pointer}.png:hover{border-color:var(--monte)}
 .ex-g{display:grid;gap:12px 22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));font-size:.98rem;line-height:1.48}.ex-g b{display:block;font-size:.9rem}.ex-g .dice{background:#fff4d6;border-radius:12px;padding:11px 14px;margin:-2px 0}
 .dos .ex-g .dice,.hoja .ex-g .dice{grid-column:1/-1}
+.elige{background:#fff4d6;border-left:6px solid #e8930c;border-radius:10px;padding:12px 16px;margin:0}
 .nota-tec{border-left:4px solid var(--agua);padding:3px 0 3px 13px;font-size:.93rem;color:#2d4a63}
 .col:hover{fill-opacity:.1}
 [data-tip]{cursor:default}
