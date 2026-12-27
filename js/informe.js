@@ -288,11 +288,11 @@ const plano = c => c && typeof c === 'object' ? (c.f ? (c.tec ? FIR[c.f].t : FIR
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 
 /* ---------- PDF ---------- */
-const NPM = 'https://cdn.jsdelivr.net/npm/';
+// Las librerías van dentro del propio sitio (carpeta lib/), para no depender de otro servidor.
 let letras = null;
 async function nuevoPDF() {
-  await cargarJS(NPM + 'jspdf@2.5.2/dist/jspdf.umd.min.js');
-  await cargarJS(NPM + 'jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js');
+  await cargarJS('lib/jspdf.umd.min.js');
+  await cargarJS('lib/jspdf.plugin.autotable.min.js');
   const d = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
   // Tipografía con símbolos (Δ, σ, −, subíndices): Noto Sans recortada, licencia SIL OFL. Si no carga, se usan las letras estándar del PDF.
   let FN = 'helvetica';
@@ -376,7 +376,7 @@ export async function pdf(b, avance = () => {}) {
 
 /* ---------- Word ---------- */
 export async function word(b, avance = () => {}) {
-  await cargarJS(NPM + 'docx@8.5.0/build/index.umd.js');
+  await cargarJS('lib/docx.umd.js');
   if (b.some(x => x.t === 'ver')) await conQR().catch(() => {});
   const D = window.docx, hijos = [], sin = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, raya = { style: D.BorderStyle.SINGLE, size: 4, color: 'D5DFDB' }, negra = { style: D.BorderStyle.SINGLE, size: 6, color: '111111' };
   const P = (x, o = {}) => new D.Paragraph({ children: [].concat(x).map(r => typeof r === 'string' ? new D.TextRun(r) : new D.TextRun(r)), spacing: { after: 130, line: 290 }, ...o });
@@ -418,7 +418,7 @@ export async function word(b, avance = () => {}) {
 
 /* ---------- expediente completo: todos los documentos del territorio en un solo archivo ---------- */
 export async function expediente(t, avance = () => {}) {
-  await cargarJS(NPM + 'jszip@3.10.1/dist/jszip.min.js'); await conTrans(t).catch(() => {});
+  await cargarJS('lib/jszip.min.js'); await conTrans(t).catch(() => {});
   const z = new window.JSZip(), pon = async (n, e, nom, f) => { avance(`${n} de 8: ${nom}`); await new Promise(r => setTimeout(r)); z.file(`${n}-${e}`, await f()); };
   await pon(1, archivo(t, 'ficha', 'pdf'), 'ficha de una página', () => pdfFicha(t)); await pon(2, archivo(t, 'ficha-para-compartir', 'png'), 'ficha en imagen', () => pngFicha(t));
   await pon(3, archivo(t, 'informe-para-la-comunidad', 'pdf'), 'informe para la comunidad', () => pdf(armar(t))); await pon(4, archivo(t, 'informe-tecnico', 'pdf'), 'informe técnico', () => pdf(armar(t, { tipo: 'tecnico' })));

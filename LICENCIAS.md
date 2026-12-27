@@ -7,7 +7,7 @@
 | Datos de cobertura y transiciones (`datos/municipios.json`, `transiciones.json`, `zonas.json`, `transiciones-zonas.json`) | MapBiomas Colombia, Fundación Gaia Amazonas | Creative Commons con cita obligatoria. La página de términos de uso menciona CC BY-SA y CC BY 4.0. Por precaución se aplica la más exigente, CC BY-SA. https://colombia.mapbiomas.org/terminos-de-uso/ |
 | Límites (`datos/colombia.topo.json`) | DANE, Marco Geoestadístico Nacional 2018, simplificado en el paquete geo-colombia de John Alexis Guerra Gómez (MIT) | Cita obligatoria: «Fuente: Departamento Administrativo Nacional de Estadística: www.dane.gov.co» |
 | Tipografía de los PDF (`datos/letras.json`) | Noto Sans, The Noto Project Authors | SIL Open Font License 1.1: https://openfontlicense.org |
-| Librerías que se cargan desde jsDelivr | D3 y TopoJSON (ISC); jsPDF, jsPDF-AutoTable, docx, JSZip y qrcode-generator (MIT) | Las de cada proyecto |
+| Librerías (`lib/`) y letras de la página (`letras/`) | D3 y TopoJSON (ISC); jsPDF, jsPDF-AutoTable, docx, JSZip y qrcode-generator (MIT); Atkinson Hyperlegible y Bricolage Grotesque (SIL OFL 1.1) | Las de cada proyecto. Textos en `lib/LICENCIAS.txt` |
 
 Las versiones publicadas antes de la 3.0 se entregaron con licencia MIT y la conservan.
 

@@ -2,6 +2,9 @@
 :root{color-scheme:light;
   --monte:#0f3d2e;--monte2:#1a6b43;--tinta:#17342c;--suave:#51665f;--carta:#fff;--linea:#d5e2dc;--cielo:#d3e9ee;--niebla:#eef5ea;--pasto:#f3f4e2;--sol:#ffc53d;--agua:#2f74c9;
   --tit:"Bricolage Grotesque",system-ui,sans-serif;--tex:"Atkinson Hyperlegible",system-ui,-apple-system,Arial,sans-serif}
+@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;font-display:swap;src:url(../letras/bricolage.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(../letras/atkinson-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(../letras/atkinson-700.woff2) format("woff2")}
 *{box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html{scroll-padding-top:72px}

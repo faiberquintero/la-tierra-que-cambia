@@ -24,7 +24,7 @@ Abrir `index.html` con doble clic no funciona, porque el navegador bloquea la le
 python -m http.server 8000
 ```
 
-Luego se abre `http://localhost:8000`. Se necesita internet la primera vez, para cargar las librerías y las tipografías.
+Luego se abre `http://localhost:8000`. No necesita internet: las librerías y las letras están incluidas.
 
 ## Contenido
 
@@ -41,6 +41,7 @@ Luego se abre `http://localhost:8000`. Se necesita internet la primera vez, para
 | `js/preguntas.js` | Preguntas en español |
 | `js/ficha.js`, `js/informe.js` | Ficha de una página y demás documentos, en PDF, Word, imagen, CSV y ZIP |
 | `js/app.js` | Páginas y navegación |
+| `lib/`, `letras/` | Librerías y letras de terceros, con sus licencias en `lib/LICENCIAS.txt` |
 | `datos/` | Áreas y transiciones de 1.496 unidades territoriales, límites y tipografía de los PDF |
 | `proceso/` | Código que genera los datos a partir de los archivos de MapBiomas |
 

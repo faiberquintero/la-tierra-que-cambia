@@ -6,9 +6,8 @@ import { preguntas } from './textos.js';
 
 export const W = 794, H = 1123;
 export const enlaceVer = t => `${VISOR.enlace}#verificar-${t.id}.${codigo(t)}`;
-const NPM = 'https://cdn.jsdelivr.net/npm/';
 let qrListo = null;
-export const conQR = () => qrListo ??= new Promise((s, n) => { if (window.qrcode) return s(); const e = document.createElement('script'); e.src = NPM + 'qrcode-generator@1.4.4/qrcode.js'; e.onload = () => s(); e.onerror = () => n(new Error('No cargó el generador de códigos QR')); document.head.append(e); }).catch(e => { qrListo = null; throw e; });
+export const conQR = () => qrListo ??= new Promise((s, n) => { if (window.qrcode) return s(); const e = document.createElement('script'); e.src = 'lib/qrcode.js'; e.onload = () => s(); e.onerror = () => n(new Error('No cargó el generador de códigos QR')); document.head.append(e); }).catch(e => { qrListo = null; throw e; });
 export function qr(u) { if (!window.qrcode) return { n: 21, l: [] }; const q = window.qrcode(0, 'M'); q.addData(u); q.make(); const n = q.getModuleCount(), l = []; for (let f = 0; f < n; f++) for (let c = 0; c < n; c++) if (q.isDark(f, c)) l.push([c, f]); return { n, l }; }
 export const qrSVG = (u, w = 110) => { const { n, l } = qr(u), k = w / (n + 4); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${w}" width="${w}" height="${w}" role="img" aria-label="Código QR para comprobar las cifras"><rect width="${w}" height="${w}" fill="#fff"/><path fill="#111" d="${l.map(([c, f]) => `M${((c + 2) * k).toFixed(2)} ${((f + 2) * k).toFixed(2)}h${(k + 0.05).toFixed(2)}v${(k + 0.05).toFixed(2)}h-${(k + 0.05).toFixed(2)}z`).join('')}"/></svg>`; };
 
