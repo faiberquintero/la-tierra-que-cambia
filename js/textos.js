@@ -1,8 +1,8 @@
 // Textos automáticos: explican cada gráfica con las cifras del territorio elegido.
 // La página y el informe usan estas mismas fichas, así nunca dicen cosas distintas.
-import { TEC, G, GR, ANIOS, ULT, CLASES, FIR, COLECCION, AUTOR, VISOR, TIPOS, ZONAS, RUMBOS, GOBIERNOS, PLAN, DEP, T, cto, delDep, cambio, ciclos, parte, cien, serie, vaDe, firmeza, tasa, rango, rumbo, brutas, meta, hayTrans, detTrans, ha, haS, n0, n1, pctS, corto, canchas, mayus, signo } from './nucleo.js';
+import { TEC, G, GR, ANIOS, ULT, CLASES, FIR, COLECCION, AUTOR, VISOR, TIPOS, ZONAS, RUMBOS, GOBIERNOS, PLAN, DEP, T, cto, delDep, cambio, ciclos, parte, cien, serie, vaDe, firmeza, tasa, rango, rumbo, brutas, meta, hayTrans, detTrans, ha, haPar, haS, n0, n1, pctS, corto, canchas, mayus, signo } from './nucleo.js';
 import * as C from './graficas.js';
-import { mapaDepto, fuenteMapa } from './mapas.js';
+import { mapaDecadas, fuenteMapa } from './mapas.js';
 
 const y = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
 const v = (g, s, p) => G[g].pl ? p : s;
@@ -19,11 +19,11 @@ const cierre = {
 
 const cierreTec = { firme: 'Cambio sólido: supera tres veces el ruido interanual de la serie.', cuidado: 'Cambio indicativo: está entre 1,5 y 3 veces el ruido interanual, no conserva el signo en la prueba de años vecinos o es muy reciente.', nocon: 'Cambio no concluyente: no se distingue del ruido interanual o no conserva el signo en la prueba de años vecinos.', peq: 'Área menor de 50 ha: no evaluable.' };
 export function frase(t, g, i, j, conCierre = true) {
-  const c = cambio(t, g, i, j);
+  const c = cambio(t, g, i, j), [ha1, ha2] = haPar(c.a, c.b);
   if (c.a < 0.5 && c.b < 0.5) return `MapBiomas no registra ${G[g].n.toLowerCase()} ${t.en} ${per(i, j)}.`;
   let s = Math.round(c.d) === 0
     ? `${mayus(G[g].a)} se ${v(g, 'mantuvo', 'mantuvieron')} casi igual ${per(i, j)}: ${ha(c.b)}.`
-    : `${mayus(G[g].a)} ${v(g, 'pasó', 'pasaron')} de ${ha(c.a)} en ${ANIOS[i]} a ${ha(c.b)} en ${ANIOS[j]}. Son ${ha(c.d)} ${c.d > 0 ? 'más' : 'menos'}${c.pct !== null && Math.abs(c.pct) < 1000 ? ` (${pctS(c.pct)})` : ''}${aprox(c.d)}.`;
+    : `${mayus(G[g].a)} ${v(g, 'pasó', 'pasaron')} de ${ha1} en ${ANIOS[i]} a ${ha2} en ${ANIOS[j]}. Son ${ha(c.d)} ${c.d > 0 ? 'más' : 'menos'}${c.pct !== null && Math.abs(c.pct) < 1000 ? ` (${pctS(c.pct)})` : ''}${aprox(c.d)}.`;
   return conCierre ? s + ' ' + (TEC ? cierreTec[c.f] : cierre[c.f]) : s;
 }
 export function composicion(t, k) {
@@ -55,17 +55,6 @@ export const figCuadritos = (t, i, j) => ({
   dice: composicion(t, i) + ' ' + composicion(t, j),
   tec: `Porcentajes sobre el área mapeada (${ha(t.total[j])}), redondeados por restos mayores para que sumen 100. Categorías de nivel 1 de la leyenda de MapBiomas.`,
 });
-export const figBalance = (t, i, j) => {
-  const f = GR.map(g => ({ ...cambio(t, g, i, j), n: G[g].n, c: G[g].c })).filter(e => e.a >= 0.5 || e.b >= 0.5);
-  const o = [...f].filter(e => e.f === 'firme').sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
-  return {
-    id: 'balance', tit: `${TEC ? 'Cambio neto por categoría' : 'Qué aumentó y qué disminuyó'}, ${ANIOS[i]}–${ANIOS[j]}`, svg: w => C.balance(f, w, `Hectáreas ganadas y perdidas ${t.en} ${per(i, j)}`), W: 720,
-    que: `Cuántas hectáreas ganó o perdió cada cobertura ${per(i, j)}.`,
-    como: 'Hacia la izquierda, en naranja, lo que disminuyó. Hacia la derecha, en azul, lo que aumentó. El semáforo dice qué tan seguro es el dato, no si el cambio es bueno o malo. Las barras pálidas son cambios que no se pueden afirmar.',
-    dice: (o.length ? `${TEC ? 'Cambios sólidos' : 'Los cambios firmes son'}: ${y(o.map(e => `${e.n.toLowerCase()} (${haS(e.d)})`))}.` : (TEC ? 'Ningún cambio del periodo es sólido.' : 'Ningún cambio de este periodo alcanza la luz verde.')) + ' Estas barras son saldos: lo que se ganó menos lo que se perdió.',
-    tec: 'Diferencia de áreas entre los dos años (cambio neto). Un saldo pequeño puede esconder pérdidas y ganancias grandes que se compensan: para verlas está la gráfica de transiciones.',
-  };
-};
 export function figFlujo(t, i, j) {
   const m = hayTrans(t, i, j); if (!m) return null;
   const p = Object.entries(m).filter(([k]) => k[0] !== k[1]).sort((a, b) => b[1] - a[1]), tot = p.reduce((s, [, x]) => s + x, 0);
@@ -83,7 +72,7 @@ export const figApiladas = (t, i, j) => ({
   id: 'apiladas', tit: TEC ? `Composición anual de la cobertura, ${ANIOS[0]}–${ANIOS[ULT]}` : 'La historia completa, año a año', svg: w => C.apiladas(t, i, j, w), W: 760,
   que: `Cómo se ha repartido el territorio cada año desde ${ANIOS[0]} hasta ${ANIOS[ULT]}.`,
   como: 'La altura total siempre es el 100 % del territorio. Una franja que se engorda ganó terreno; una que se adelgaza lo perdió. Las líneas punteadas marcan el periodo elegido.',
-  dice: `${G[1].n}: del ${n1(parte(t, '1', 0))} % del territorio en ${ANIOS[0]} al ${n1(parte(t, '1', ULT))} % en ${ANIOS[ULT]}. ${G[3].n}: del ${n1(parte(t, '3', 0))} % al ${n1(parte(t, '3', ULT))} %.`,
+  dice: `${G[1].n}: del ${n1(parte(t, '1', 0))} % del territorio en ${ANIOS[0]} al ${n1(parte(t, '1', ULT))} % en ${ANIOS[ULT]}. ${G[3].n}: del ${n1(parte(t, '3', 0))} % al ${n1(parte(t, '3', ULT))} %.`,
   tec: 'Para 1992–1995 no hay imágenes Landsat en el archivo y MapBiomas rellenó los vacíos con el año anterior (ATBD, sección 4.5.3). Los cambios de esos años pueden aparecer más tarde de lo que ocurrieron.',
 });
 export function leerCiclos(t, g, n) {
@@ -107,16 +96,6 @@ export function figCiclos(t, g, n) {
     dice: d.trim(),
     tec: `Tasa anual media = (área final − área inicial) / años del ciclo. Vaivén de la serie: ${n0(vaDe(t, g))} ha. Entre más corto el ciclo, más pesa ese ruido.`,
     cs,
-  };
-}
-export function figFranjas(t, g) {
-  const s = serie(t, g), d = s.slice(1).map((x, k) => [x - s[k], k]), mn = [...d].sort((a, b) => a[0] - b[0])[0], mx = [...d].sort((a, b) => b[0] - a[0])[0];
-  return {
-    id: 'franjas', tit: TEC ? `${G[g].n}: diferencias interanuales` : `${G[g].n}: el código de barras de ${ULT} cambios`, svg: w => C.franjas(s, w, `Cambio anual de ${G[g].n.toLowerCase()} ${t.en}`), W: 760,
-    que: `Una franja por año. El color dice si ${G[g].a} ${v(g, 'aumentó', 'aumentaron')} o ${v(g, 'disminuyó', 'disminuyeron')} frente al año anterior.`,
-    como: 'Naranja es disminución, azul es aumento y gris es casi nada. Busca grupos de franjas del mismo color: muestran épocas. Una franja sola puede ser ruido.',
-    dice: `El año de mayor caída fue ${ANIOS[mn[1] + 1]} (${haS(mn[0])}) y el de mayor aumento, ${ANIOS[mx[1] + 1]} (${haS(mx[0])}).`,
-    tec: 'Diferencias interanuales. La escala de color se satura en el percentil 90 del valor absoluto. Un aumento brusco de bosque en un solo año suele ser inestabilidad de la clasificación, no crecimiento real.',
   };
 }
 export function figAcumulada(t) {
@@ -159,14 +138,16 @@ export function figPuntos(t, g, i, j) {
     tec: 'Se excluyen los que tenían menos de 50 ha de la cobertura en el año inicial y los cambios superiores al 400 %.',
   };
 }
-export function figMapa(t, g, i, j) {
-  const l = delDep(t.dc), pp = l.map(m => cambio(m, g, i, j).pp), a = pp.filter(q => q <= -1).length, b = pp.filter(q => q >= 1).length;
+// El cambio dentro del mapa, década por década (para los informes, que no se mueven).
+export function figDecadas(t, g) {
+  if (t.nivel === 'zona' || t.ind || t.resto || (t.nivel !== 'pais' && t.dc === '88')) return null;
+  const ks = [[0, 10], [10, 20], [20, 30], [30, 40]].filter(k => k[1] <= ULT), cs = ks.map(([i, j]) => ({ i, j, ...cambio(t, g, i, j) })), ok = cs.filter(c => c.f === 'firme' || c.f === 'cuidado'), peor = [...ok].sort((a, b) => a.d - b.d)[0], mejor = [...ok].sort((a, b) => b.d - a.d)[0], e = c => `${ANIOS[c.i]}–${ANIOS[c.j]} (${haS(c.d)})`;
   return {
-    id: 'mapa', tit: `${G[g].n} en ${t.d}: el cambio en el mapa`, svg: () => mapaDepto(t.dc, t.id, { modo: 'cambio', g, i, j }), W: 620, mapa: true, fijo: true,
-    que: `Cada municipio de ${t.d} con un color según lo que ${v(g, 'cambió', 'cambiaron')} ${G[g].a} ${per(i, j)}.`,
-    como: 'Naranja es disminución y azul es aumento, como parte del territorio de cada municipio. Entre más oscuro, más fuerte. El borde amarillo señala el municipio elegido.',
-    dice: `De ${l.length} municipios, en ${a} bajó al menos 1 de cada 100 hectáreas y en ${b} subió otro tanto o más.`,
-    tec: `Puntos porcentuales sobre el área mapeada de cada municipio, con cortes fijos. ${fuenteMapa}`,
+    id: 'decadas', tit: `${G[g].n}: el cambio en el mapa, década por década`, svg: () => mapaDecadas(t, g, ks), W: 760, mapa: true, fijo: true, gm: g,
+    que: t.nivel === 'pais' ? 'El país en cuatro momentos. Cada departamento tiene un color según lo que cambió en esos diez años.' : `Los municipios de ${t.d} en cuatro momentos. El color dice cuánto cambió cada uno en esos diez años.`,
+    como: `Naranja es disminución y azul es aumento. Los cuatro mapas usan la misma escala, así que se pueden comparar.${t.nivel === 'mun' ? ' El borde amarillo señala el municipio elegido.' : ''}`,
+    dice: !ok.length ? `En ninguna década el cambio ${t.en} supera el vaivén normal de los datos.` : [peor && peor.d < 0 ? `La mayor pérdida ${t.en} fue en ${e(peor)}.` : '', mejor && mejor.d > 0 ? `El mayor aumento fue en ${e(mejor)}.` : ''].filter(Boolean).join(' '),
+    tec: `Puntos porcentuales sobre el área mapeada de cada ${t.nivel === 'pais' ? 'departamento' : 'municipio'}, con cortes fijos. ${fuenteMapa}`,
   };
 }
 
@@ -229,12 +210,12 @@ export function figGobierno(t, g) {
   };
 }
 export function figMeta(t, q, red) {
-  const m = meta(t, q, red); if (m.c.d >= 0 || !['firme', 'cuidado'].includes(m.c.f)) return null;
+  const m = meta(t, q, red); if (m.c.d >= 0 || !['firme', 'cuidado'].includes(m.c.f)) return null; const [hi, hc] = haPar(m.igual, m.con);
   return {
     id: 'meta', tit: `Meta ${PLAN.ini}–${PLAN.fin}: ${G[q].n.toLowerCase()}`, svg: w => C.camino(serie(t, q), m, w, `Meta de ${G[q].n.toLowerCase()} ${t.en}`, G[q].c, PLAN), W: 760, m,
-    que: `La historia de los últimos veinte años y dos caminos hasta ${PLAN.fin}: si el saldo sigue igual y si la pérdida se reduce ${red} % desde ${PLAN.ini}.`,
+    que: `La historia de los últimos veinte años y dos caminos hasta ${PLAN.fin}: si el saldo sigue igual y si la pérdida se reduce ${red} % desde ${PLAN.ini}.`,
     como: 'La línea punteada naranja es el camino actual. La azul es el camino con la meta. La sombra muestra cuánto cambiaría el cálculo si se usaran años vecinos.',
-    dice: `Al ritmo de los últimos diez años (${haS(m.a)} por año), en ${PLAN.fin} habría ${ha(m.igual)}. Con la meta habría ${ha(m.con)}: ${ha(m.evita)} que no se perderían en cuatro años.`,
+    dice: `Al ritmo de los últimos diez años (${haS(m.a)} por año), en ${PLAN.fin} habría ${hi}. Con la meta habría ${hc}: ${ha(m.evita)} que no se perderían en cuatro años.`,
     tec: `Proyección lineal del saldo ${ANIOS[ULT - 10]}–${ANIOS[ULT]}; no es un pronóstico ni incluye causas. Banda: tasas de la prueba de años vecinos, de ${haS(m.aMin)} a ${haS(m.aMax)} por año. Entre ${ANIOS[ULT]} y ${PLAN.ini - 1} se supone el mismo ritmo.`,
   };
 }
@@ -255,13 +236,13 @@ export function figTema(q, t, i = 0, j = ULT) {
     id: 'tema', tit: `${G[q].n} ${t.en}, ${ANIOS[0]}–${ANIOS[ULT]}`, svg: w => C.lineas([{ n: G[q].n, c: G[q].c, v: s }], w, { titulo: `${G[q].n} ${t.en}`, cero: true, unidad: ' ha' }), W: 760,
     que: `Hectáreas de ${G[q].n.toLowerCase()} cada año.`, como: 'La línea sube cuando el área crece. El eje empieza en cero para no exagerar los cambios.',
     dice: frase(t, q, i, j) + (mx !== i && mx !== j ? ` El valor más alto fue en ${ANIOS[mx]}: ${ha(s[mx])}.` : ''),
-    tec: `${G[q].tec}. Vaivén de la serie: ${n0(vaDe(t, q))} ha. ${c.a >= 1 && c.b >= 1 ? `Tasa anual: ${signo(tasa(c.a, c.b, j - i))}${Math.abs(tasa(c.a, c.b, j - i)).toFixed(2).replace('.', ',')} %.` : ''}${G[q].beta ? ' MapBiomas marca esta clase como beta: úsala solo como indicio.' : ''}`,
+    tec: `${G[q].tec}. Vaivén de la serie: ${n0(vaDe(t, q))} ha. ${c.a >= 1 && c.b >= 1 ? `Tasa anual: ${signo(tasa(c.a, c.b, j - i))}${Math.abs(tasa(c.a, c.b, j - i)).toFixed(2).replace('.', ',')} %.` : ''}${G[q].beta ? ' MapBiomas marca esta clase como beta: úsala solo como indicio.' : ''}`,
   };
 }
 export const figPartes = (l, k) => ({
   id: 'reparto', tit: `Cómo se reparte cada territorio en ${ANIOS[k]}`, svg: w => C.partes(l.map(t => ({ n: cto(t), p: Object.fromEntries(GR.map(g => [g, parte(t, g, k)])) })), w, `Reparto de coberturas en ${ANIOS[k]}`), W: 760,
   que: 'Cada barra es un territorio completo, repartido en las cinco coberturas.', como: 'Todas las barras miden lo mismo aunque los territorios tengan distinto tamaño. Compara el largo de cada color.',
-  dice: l.length ? (o => `La mayor parte de bosques está en ${cto(o[0])} (${n1(parte(o[0], '1', k))} %) y la menor en ${cto(o[o.length - 1])} (${n1(parte(o[o.length - 1], '1', k))} %).`)([...l].sort((a, b) => parte(b, '1', k) - parte(a, '1', k))) : '', tec: 'Porcentaje sobre el área mapeada de cada territorio (se excluye la clase «No observado»).',
+  dice: l.length ? (o => `La mayor parte de bosques está en ${cto(o[0])} (${n1(parte(o[0], '1', k))} %) y la menor en ${cto(o[o.length - 1])} (${n1(parte(o[o.length - 1], '1', k))} %).`)([...l].sort((a, b) => parte(b, '1', k) - parte(a, '1', k))) : '', tec: 'Porcentaje sobre el área mapeada de cada territorio (se excluye la clase «No observado»).',
 });
 export function fraseRumbo(t, g) {
   const x = rumbo(t, g), r = RUMBOS[x.k], p = c => `${haS(c.anual)} por año entre ${ANIOS[c === x.antes ? x.A : x.B]} y ${ANIOS[c === x.antes ? x.B : ULT]}`;
@@ -269,14 +250,14 @@ export function fraseRumbo(t, g) {
 }
 
 /* ---------- textos para documentos públicos ---------- */
-const tec = g => G[g].tec.toLowerCase(), pc = x => `${n1(x)} %`, r2 = x => x === null ? 'n. d.' : `${signo(x)}${Math.abs(x).toFixed(2).replace('.', ',')} % anual`;
+const tec = g => G[g].tec.toLowerCase(), pc = x => `${n1(x)} %`, r2 = x => x === null ? 'n. d.' : `${signo(x)}${Math.abs(x).toFixed(2).replace('.', ',')} % anual`;
 export function diagnostico(t) {
   const i = ULT - 10, j = ULT, b = cambio(t, '1', i, j), a = cambio(t, '3', i, j), N = cambio(t, 'N', i, j), R = rumbo(t, '1'), m = hayTrans(t, i, j), p = [];
   p.push(`De acuerdo con los datos de MapBiomas Colombia, Colección 4 (Fundación Gaia Amazonas, 2026), en ${ANIOS[j]} se mapearon ${ha(t.total[j])} ${t.en}. ${GR.filter(g => parte(t, g, j) >= 0.1).map(g => `${mayus(tec(g))}: ${ha(t.g[g][j])} (${pc(parte(t, g, j))})`).join('; ')}.`);
   p.push(`Entre ${ANIOS[i]} y ${ANIOS[j]} la formación boscosa pasó de ${ha(b.a)} a ${ha(b.b)}, una variación neta de ${haS(b.d)} (${pctS(b.pct)}; tasa de ${r2(tasa(b.a, b.b, 10))}). El área agropecuaria varió ${haS(a.d)} (${pctS(a.pct)}) y el conjunto de la vegetación natural, ${haS(N.d)} (${pctS(N.pct)}).${b.f === 'nocon' ? ' La variación de la formación boscosa no supera el ruido interanual de la serie, por lo que no permite afirmar una tendencia.' : ''}`);
   p.push(`Frente a la década ${ANIOS[R.A]}–${ANIOS[R.B]}, el comportamiento reciente de la formación boscosa se resume así: ${RUMBOS[R.k].v}. El saldo anual pasó de ${haS(R.antes.anual)} a ${haS(R.ahora.anual)}.${m && (m['13'] ?? 0) >= 50 ? ` En ese periodo, ${ha(m['13'])} de formación boscosa pasaron a uso agropecuario y ${ha(m['31'] ?? 0)} registraron el paso contrario.` : ''}`);
   p.push('Estas cifras provienen de la clasificación automática de imágenes Landsat con resolución de 30 metros. Son indicativas a escala municipal, no identifican causas ni responsables, y deben contrastarse con la información de la autoridad ambiental y con verificación en campo.');
-  return p;
+  return p.map(s => s.replace(/C\.\./g, 'C.'));
 }
 export const AUTORIDADES = { alcaldia: 'Alcaldía municipal', car: 'Autoridad ambiental regional (CAR)', gobernacion: 'Gobernación' };
 const PIDE = {
@@ -286,7 +267,7 @@ const PIDE = {
 };
 export function peticion(t, aut) {
   const i = ULT - 10, b = cambio(t, '1', i, ULT), a = cambio(t, '3', i, ULT), m = hayTrans(t, i, ULT), ray = '____________________';
-  const h = [`Según MapBiomas Colombia, Colección 4 (${ANIOS[0]}–${ANIOS[ULT]}), en ${ANIOS[ULT]} había ${ha(b.b)} de bosque ${t.en}, el ${n1(parte(t, '1', ULT))} % del área mapeada.`,
+  const h = [`Según MapBiomas Colombia, Colección 4 (${ANIOS[0]}–${ANIOS[ULT]}), en ${ANIOS[ULT]} había ${ha(b.b)} de bosque ${t.en}, el ${n1(parte(t, '1', ULT))} % del área mapeada.`,
     `Entre ${ANIOS[i]} y ${ANIOS[ULT]} el área de bosque varió ${haS(b.d)} (${pctS(b.pct)}) y el área de cultivos y pastos varió ${haS(a.d)} (${pctS(a.pct)}).`];
   if (m && (m['13'] ?? 0) >= 50) h.push(`En ese periodo, ${ha(m['13'])} pasaron de bosque a cultivos y pastos, y ${ha(m['31'] ?? 0)} hicieron el paso contrario.`);
   h.push('Estos datos vienen de imágenes de satélite, son indicativos y no señalan causas ni responsables. Por eso se solicita la información oficial que permita entenderlos.');
@@ -325,6 +306,8 @@ export const USOS = [
 export const NORMAS = [
   ['Constitución Política, artículos 8, 23, 79 y 80', 'Protección de las riquezas naturales, derecho de petición, ambiente sano y planificación de los recursos naturales.', 'Fundamento general para pedir información y participar.'],
   ['Ley 152 de 1994, artículos 31, 39 y 40', 'Contenido, elaboración y aprobación de los planes de desarrollo territoriales. El proyecto se presenta al concejo o a la asamblea en los primeros cuatro meses de gobierno.', 'Línea de base y metas del diagnóstico ambiental.'],
+  ['Ley 99 de 1993, artículo 111 (modificado por la Ley 2320 de 2023, artículo 3)', 'Ordena a departamentos, distritos y municipios destinar al menos el 1 % de sus ingresos corrientes de libre destinación a comprar o mantener áreas estratégicas para los acueductos.', 'Posible fuente de recursos para conservar bosque y vegetación natural en las cuencas que abastecen acueductos.'],
+  ['Ley 1930 de 2018', 'Gestión integral de los páramos.', 'Contexto para los cambios en páramo, arbustal andino y humedales de alta montaña.'],
   ['Ley 388 de 1997, artículo 10 (modificado por la Ley 2294 de 2023, artículo 32)', 'Determinantes del ordenamiento territorial y su orden de prevalencia.', 'Contexto de cambio de coberturas para revisar POT, PBOT o EOT.'],
   ['Decreto 1076 de 2015 (compila el Decreto 1640 de 2012)', 'Planes de ordenación y manejo de cuencas hidrográficas (POMCA).', 'Series por cuenca para el diagnóstico y el seguimiento.'],
   ['Ley 1712 de 2014', 'Transparencia y acceso a la información pública.', 'Sustento para pedir datos oficiales y compararlos.'],
@@ -336,8 +319,8 @@ export const NORMAS = [
 export const LICENCIAS = [
   ['Datos de cobertura y transiciones', 'MapBiomas Colombia, Fundación Gaia Amazonas', 'Creative Commons. La página de términos menciona dos versiones: CC BY-SA y CC BY 4.0', 'Usar, copiar, transformar y compartir. Hay que citar la fuente. Por precaución se aplica la condición más exigente: compartir con la misma licencia.'],
   ['Límites de municipios y departamentos', 'DANE, Marco Geoestadístico Nacional 2018, en la versión simplificada de John Alexis Guerra Gómez (paquete geo-colombia, licencia MIT)', 'Términos de uso del DANE', 'Usar, transformar y analizar, con esta cita: «Fuente: Departamento Administrativo Nacional de Estadística: www.dane.gov.co».'],
-  ['Textos, gráficas, tablas e informes del visor', AUTOR.nombre, 'CC BY-SA 4.0', 'Usar en alcaldías, convocatorias, clases o publicaciones, también con fines comerciales. Hay que citar el visor y MapBiomas, indicar los cambios y compartir con la misma licencia.'],
-  ['Código del visor', AUTOR.nombre, 'MIT', 'Usar, modificar y publicar conservando el aviso de autoría.'],
+  ['Informes, fichas, gráficas, videos y tablas que genera el visor', `${AUTOR.nombre}, con datos de MapBiomas Colombia`, 'CC BY-SA 4.0', 'Usar en alcaldías, juntas, convocatorias, clases o publicaciones. Hay que citar el visor y MapBiomas, indicar los cambios y compartir con la misma licencia. Para un uso comercial de los datos, confirma antes con MapBiomas Colombia: sus preguntas frecuentes hablan de usos no comerciales o de interés público.'],
+  ['Código y diseño del visor', AUTOR.nombre, 'Derechos reservados (versión 3.0 y posteriores)', 'Usar el visor en su dirección, leer el código y ejecutarlo para evaluarlo. Copiarlo a otro sitio, modificarlo para distribuirlo o explotarlo requiere autorización escrita del autor.'],
 ];
 const hoy = () => new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 export const cita = () => `Fundación Gaia Amazonas. (${COLECCION.publicada}). Proyecto MapBiomas Colombia ${COLECCION.nombre}.0 - Mapeo Anual de Cobertura y Uso del Suelo [Conjunto de datos], recuperado el ${hoy()} a través del enlace https://colombia.mapbiomas.org/`;
@@ -349,7 +332,9 @@ export const referencias = () => [
   'Congreso de la República de Colombia. (2003, 18 de noviembre). Ley 850 de 2003. Por medio de la cual se reglamentan las veedurías ciudadanas. Diario Oficial 45.376. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=10570',
   'Congreso de la República de Colombia. (2014, 6 de marzo). Ley 1712 de 2014. Por medio de la cual se crea la Ley de Transparencia y del Derecho de Acceso a la Información Pública Nacional. https://www.unidadvictimas.gov.co/wp-content/uploads/Documentos/ley/Ley_1712_2014.pdf',
   'Congreso de la República de Colombia. (2015, 30 de junio). Ley 1755 de 2015. Por medio de la cual se regula el Derecho Fundamental de Petición. Diario Oficial 49.559. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=65334',
+  'Congreso de la República de Colombia. (2018, 27 de julio). Ley 1930 de 2018. Por medio de la cual se dictan disposiciones para la gestión integral de los páramos en Colombia. Diario Oficial 50.667. https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=80279',
   'Congreso de la República de Colombia. (2022, 5 de noviembre). Ley 2273 de 2022. Diario Oficial 52.209. https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=129713',
+  'Congreso de la República de Colombia. (2023, 29 de agosto). Ley 2320 de 2023. Por medio de la cual se modifica la Ley 99 de 1993 y se dictan otras disposiciones. https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=217690',
   'Corte Constitucional de Colombia. (2024, 28 de agosto). Sentencia C-359 de 2024 (M. P. Jorge Enrique Ibáñez Najar). https://www.corteconstitucional.gov.co/relatoria/2024/c-359-24.htm',
   'Departamento Administrativo Nacional de Estadística. (2018). Marco Geoestadístico Nacional 2018 [Conjunto de datos]. https://geoportal.dane.gov.co/',
   'Fundación Gaia Amazonas. (2026). Documento de bases teóricas de algoritmo (ATBD) MapBiomas Colombia Colección 4: apéndice Colombia, Colección 4 de mapas anuales de cobertura y uso del suelo de Colombia. https://colombia.mapbiomas.org/descargas/documentos-descriptivos-del-metodo-atbd/',

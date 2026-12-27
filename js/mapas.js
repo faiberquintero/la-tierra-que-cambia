@@ -1,5 +1,6 @@
 // Mapas: proyección cónica equivalente (conserva las áreas). Límites: DANE, MGN 2018.
-import { TOPO, T, G, ANIOS, FIR, SUBE, BAJA, RUMBOS, rumbo, parte, cambio, serie, haS, ha, n1, esc, signo, COLECCION } from './nucleo.js';
+import { TOPO, T, G, ANIOS, FIR, SUBE, BAJA, parte, cambio, serie, haS, ha, n1, esc, signo, COLECCION } from './nucleo.js';
+import { PRIO, prioridad, porque } from './hallazgos.js';
 import { mezcla } from './graficas.js';
 const d3 = window.d3, tj = window.topojson;
 export const W = 620, H = 760;
@@ -33,18 +34,18 @@ export const colorHay = (g, v) => tonoHay(g, cor('hay', g).filter(c => v >= c).l
 export const colorCambio = (v, g = '1') => TC[cor('cambio', g).filter(q => v >= q).length];
 export function leyenda(modo, g, cuenta = null) {
   const c = cor(modo === 'hay' ? 'hay' : 'cambio', g), item = ([t, k]) => `<span><i style="background:${k}"></i>${t}</span>`;
-  if (modo === 'rumbo') return `<div class="ley-mapa col"><b>${G[g].n}: los últimos diez años frente a los diez anteriores</b><div>${Object.entries(RUMBOS).map(([k, x]) => `<span><i style="background:${x.c}"></i><span><strong>${x.n}</strong>${cuenta ? ` · ${cuenta[k] ?? 0} municipios` : ''}<small>${x.d}</small></span></span>`).join('')}</div></div>`;
+  if (modo === 'prioridad') return `<div class="ley-mapa col"><b>${G[g].n}: dónde actuar primero</b><div>${Object.entries(PRIO).map(([k, x]) => `<span><i style="background:${x.c}"></i><span><strong>${x.n}</strong>${cuenta ? ` · ${cuenta[k] ?? 0} municipios` : ''}<small>${x.d}</small></span></span>`).join('')}</div></div>`;
   const l = modo === 'hay'
     ? [`menos de ${N(c[0])}`, ...c.slice(0, -1).map((v, k) => `${N(v)} a ${N(c[k + 1])}`), `más de ${N(c[4])}`].map((t, k) => [t, tonoHay(g, k)])
     : [`${N(c[0])} o más`, `${N(c[0])} a ${N(c[1])}`, `${N(c[1])} a ${N(c[2])}`, `${N(c[2])} a ${N(c[3])}`, 'casi igual', `+${N(c[4])} a +${N(c[5])}`, `+${N(c[5])} a +${N(c[6])}`, `+${N(c[6])} a +${N(c[7])}`, `+${N(c[7])} o más`].map((t, k) => [t, TC[k]]);
   return `<div class="ley-mapa"><b>${modo === 'hay' ? `De cada 100 hectáreas, cuántas son de ${G[g].n.toLowerCase()}` : `Cambio en ${G[g].n.toLowerCase()}, de cada 100 hectáreas del municipio`}</b><div>${l.map(item).join('')}<span><i class="trama"></i>sin dato por municipio</span></div></div>`;
 }
-export function valor(t, m) { return m.modo === 'hay' ? parte(t, m.g, m.j) : cambio(t, m.g, m.i, m.j).pp; }
-export const color = (t, m) => !t ? 'url(#trama)' : m.modo === 'rumbo' ? RUMBOS[rumbo(t, m.g).k].c : m.modo === 'hay' ? colorHay(m.g, valor(t, m)) : colorCambio(valor(t, m), m.g);
+export function valor(t, m) { return m.modo === 'hay' ? parte(t, m.g, m.j) : parte(t, m.g, m.j) - parte(t, m.g, m.i); }
+export const color = (t, m) => !t ? 'url(#trama)' : m.modo === 'prioridad' ? PRIO[prioridad(t, m.g).k].c : m.modo === 'hay' ? colorHay(m.g, valor(t, m)) : colorCambio(valor(t, m), m.g);
 export function tipMapa(e, m) {
   if (!e.t) return `<b>${esc(e.n)}</b>Área no municipalizada en el mapa del DANE.<br>MapBiomas la reporta por territorio indígena:<br>búscalo en la lista de su departamento.`;
   if (m.modo === 'hay') return `<b>${esc(e.t.nombre)}</b>${G[m.g].n} en ${ANIOS[m.j]}: ${ha(serie(e.t, m.g)[m.j])}<br>${n1(parte(e.t, m.g, m.j))} de cada 100 hectáreas`;
-  if (m.modo === 'rumbo') { const r = rumbo(e.t, m.g); return `<b>${esc(e.t.nombre)}</b>${RUMBOS[r.k].n}<br>${ANIOS[r.A]}–${ANIOS[r.B]}: ${haS(r.antes.d)}<br>${ANIOS[r.B]}–${ANIOS[r.ahora ? r.B + 10 : r.B]}: ${haS(r.ahora.d)}`; }
+  if (m.modo === 'prioridad') { const p = prioridad(e.t, m.g); return `<b>${esc(e.t.nombre)}</b>${PRIO[p.k].n}<br>${porque(p)}`; }
   const c = cambio(e.t, m.g, m.i, m.j);
   return `<b>${esc(e.t.nombre)}</b>${G[m.g].n}, ${ANIOS[m.i]} a ${ANIOS[m.j]}: ${haS(c.d)}<br>${signo(+c.pp.toFixed(1))}${n1(c.pp)} de cada 100 hectáreas<br>${FIR[c.f].l}`;
 }
@@ -60,11 +61,11 @@ export function mapaPais(m, titulo) {
 }
 
 // Mapa de un departamento con un municipio resaltado (para «Mi territorio» y el informe)
-export function mapaDepto(dc, idM, m, w = 620, h = 420) {
+export function mapaDepto(dc, idM, m, w = 620, h = 420, barra = true) {
   const p = preparar(), l = p.mun.filter(e => e.dc === dc);
   if (!l.length) return '';
   const pr = dc === '88' ? d3.geoMercator() : d3.geoConicEqualArea().parallels([-1, 10]).rotate([73.5, 0]);
-  pr.fitExtent([[10, 10], [w - 10, h - 34]], { type: 'FeatureCollection', features: l.map(e => e.f) });
+  pr.fitExtent([[10, 10], [w - 10, h - (barra ? 34 : 10)]], { type: 'FeatureCollection', features: l.map(e => e.f) });
   const g = d3.geoPath(pr), k = pr.scale();
   // barra de escala en km (radio terrestre 6371 km)
   const km = [1, 2, 5, 10, 20, 50, 100, 200].filter(v => v / 6371 * k < w * 0.28).pop() ?? 1, bar = km / 6371 * k;
@@ -72,6 +73,16 @@ export function mapaDepto(dc, idM, m, w = 620, h = 420) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Mapa de ${esc(T('D' + dc)?.m ?? '')}" class="mapa" font-family="'Atkinson Hyperlegible',Arial,sans-serif">${TRAMA}` +
     l.map(e => `<path d="${g(e.f)}" data-m="${e.id}" fill="${color(e.t, m)}" stroke="#fff" stroke-width=".8"/>`).join('') +
     (yo ? `<path d="${g(yo.f)}" fill="none" stroke="#17342c" stroke-width="3.2" stroke-linejoin="round" pointer-events="none"/><path d="${g(yo.f)}" fill="none" stroke="#ffc53d" stroke-width="1.4" pointer-events="none"/>` : '') +
-    `<path d="M12,${h - 14}v5h${bar.toFixed(1)}v-5" fill="none" stroke="#17342c" stroke-width="1.5"/><text x="${18 + bar}" y="${h - 9}" font-size="12" fill="#5b706a">${km} km</text></svg>`;
+    (barra ? `<path d="M12,${h - 14}v5h${bar.toFixed(1)}v-5" fill="none" stroke="#17342c" stroke-width="1.5"/><text x="${18 + bar}" y="${h - 9}" font-size="12" fill="#5b706a">${km} km</text>` : '') + '</svg>';
+}
+// Cuatro mapas pequeños, uno por década, con la misma escala de color. El país se colorea por departamentos.
+export function mapaDecadas(t, g, ks, w = 760) {
+  const n = ks.length, a = w / n, p = preparar(), b = p.dep.find(e => e.id === t.dc)?.b, h = Math.round((a - 6) * (b ? Math.max(0.55, Math.min(1.35, (b[1][1] - b[0][1]) / (b[1][0] - b[0][0]) * 1.04)) : 1.18)); let s = '';
+  ks.forEach(([i, j], k) => {
+    const m = { modo: 'cambio', g, i, j }; s += `<text x="${k * a + a / 2}" y="17" text-anchor="middle" font-size="15" font-weight="700" fill="#17342c">${ANIOS[i]}–${ANIOS[j]}</text>`;
+    if (t.nivel === 'pais') s += `<svg x="${k * a + 4}" y="24" width="${a - 8}" height="${h}" viewBox="0 0 ${W} ${H}">${p.dep.map(e => `<path d="${e.d}" fill="${color(T('D' + e.id), m)}" stroke="#fff" stroke-width="2"/>`).join('')}</svg>`;
+    else s += mapaDepto(t.dc, t.id, m, Math.round(a - 6), h, false).replace('<svg ', `<svg x="${k * a + 3}" y="24" `).replace(/ data-m="[^"]*"/g, '');
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h + 30}" width="${w}" height="${h + 30}" role="img" aria-label="Cambio por década en ${esc(t.d ?? 'Colombia')}" font-family="'Atkinson Hyperlegible',Arial,sans-serif">${s}</svg>`;
 }
 export const fuenteMapa = `Datos: MapBiomas Colombia, ${COLECCION.nombre}. Límites: DANE, MGN 2018. Proyección cónica equivalente.`;

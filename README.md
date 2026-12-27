@@ -6,12 +6,15 @@ Visor de cobertura y uso del suelo de Colombia, 1985–2025. Elaborado por **Fai
 
 Es una página estática. No necesita servidor, base de datos ni claves, y no guarda datos personales.
 
-## Publicar una copia propia
+## Qué hace
 
-1. Copiar el repositorio con **Fork**, o subir todos los archivos a un repositorio público propio. `index.html` debe quedar en la raíz.
-2. Ir a **Settings > Pages**, elegir **Deploy from a branch**, la rama `main` y la carpeta `/ (root)`, y guardar.
-3. En unos minutos la página queda en `https://USUARIO.github.io/la-tierra-que-cambia/`. Los informes y las citas toman esa dirección de forma automática.
-4. Cambiar la dirección que aparece en las etiquetas `og:url` y `og:image` de `index.html`. Son las que arman la vista previa al compartir el enlace.
+- **Lo que hay que saber.** Busca lo particular de cada territorio con reglas fijas, las mismas para los 1.496: el cambio principal y su puesto, si es reciente o se acelera, si un solo año atípico lo explica, la minería, el páramo, los manglares y otras clases, y el movimiento que esconde el saldo.
+- **Dónde actuar primero.** Prioridad alta, media o de vigilancia para cada municipio, con una regla visible.
+- **El cambio año por año dentro del mapa**, con los cien cuadros y la franja de los cuarenta años. Se guarda como video para compartir por celular.
+- **Preguntas en español**, escritas o habladas. No usa inteligencia artificial generativa: reconoce lugar, tema y años, y calcula la respuesta. Si no entiende, lo dice.
+- **Seis documentos por territorio**: ficha de una página, informe para la comunidad, informe técnico, insumo para el plan de desarrollo, formato de verificación en campo y comparativo. También se descargan juntos en un expediente (ZIP).
+- **Cifras comprobables.** Cada documento lleva un código y un cuadro QR que abre las cifras originales.
+- **Uso sin internet** después de guardarlo una vez en el aparato.
 
 ## Verlo en el computador
 
@@ -21,18 +24,22 @@ Abrir `index.html` con doble clic no funciona, porque el navegador bloquea la le
 python -m http.server 8000
 ```
 
-Luego se abre `http://localhost:8000`. Se necesita internet para cargar las librerías y las tipografías.
+Luego se abre `http://localhost:8000`. Se necesita internet la primera vez, para cargar las librerías y las tipografías.
 
 ## Contenido
 
 | Carpeta o archivo | Qué contiene |
 |---|---|
 | `index.html`, `css/` | Estructura, estilos y pie de página |
-| `compartir.png`, `icono.svg` | Vista previa al compartir e icono de la pestaña |
+| `compartir.png`, `icono.svg`, `icono-*.png`, `manifest.webmanifest` | Vista previa al compartir, iconos e instalación en el celular |
+| `sw.js` | Uso sin internet |
 | `js/nucleo.js` | Datos, indicadores y reglas de solidez. Aquí se cambian el autor, el contacto y la colección |
 | `js/textos.js` | Explicaciones, límites, normas, licencias y referencias |
+| `js/hallazgos.js` | Hallazgos, prioridad y código de comprobación |
 | `js/graficas.js`, `js/mapas.js` | Gráficas y mapas |
-| `js/informe.js` | Informes para la comunidad, técnico y comparativo, en PDF, Word y CSV |
+| `js/tiempo.js` | Cambio año por año y video |
+| `js/preguntas.js` | Preguntas en español |
+| `js/ficha.js`, `js/informe.js` | Ficha de una página y demás documentos, en PDF, Word, imagen, CSV y ZIP |
 | `js/app.js` | Páginas y navegación |
 | `datos/` | Áreas y transiciones de 1.496 unidades territoriales, límites y tipografía de los PDF |
 | `proceso/` | Código que genera los datos a partir de los archivos de MapBiomas |
@@ -63,8 +70,12 @@ La última opción contrasta el resultado con los datos incluidos. Se compararon
 | Ruido de la serie (σ) | 1,4826 × mediana de \|xₜ − media móvil de 5 años\| (Rousseeuw y Croux, 1993) |
 | Solidez | Sólido: \|Δ\| ≥ 3σ y al menos 0,5 % del área inicial. Indicativo: \|Δ\| ≥ 1,5σ. No concluyente: menos de 1,5σ. No evaluable: promedio menor de 50 ha. Si el signo se invierte en la prueba de años vecinos, baja un nivel. Un cambio de menos de cuatro años que termina en 2025 llega, como máximo, a indicativo |
 | Prueba de años vecinos | El cambio se recalcula corriendo un año el inicio y el final |
+| Hallazgos | Cada regla da un peso según el tamaño del cambio, su solidez, su tendencia, el puesto entre territorios similares y la cobertura. Se muestran los de mayor peso |
+| Año atípico | Un año que concentra al menos el 40 % del cambio de la década y supera 3σ. Se señala para verificarlo |
+| Prioridad alta | Pérdida sólida que empezó o se aceleró más de 25 % frente a la década anterior, y que es de al menos 1 % o 500 ha; o pérdida sólida del 10 % o más |
+| Código de comprobación | Resumen de seis caracteres de las áreas de las cinco coberturas en 1985, 2015, 2020 y 2025 |
 
-La clasificación de solidez es un criterio propio del visor, no de MapBiomas. Mide si el cambio supera el vaivén de la serie. No mide la exactitud del mapa.
+La solidez, los hallazgos y la prioridad son criterios propios del visor, no de MapBiomas. La solidez mide si el cambio supera el vaivén de la serie, no la exactitud del mapa.
 
 ## Alcance
 
@@ -72,11 +83,13 @@ El visor describe cambios de cobertura a escala municipal o mayor. No señala ca
 
 ## Licencias
 
-Ver `LICENCIAS.md`. En resumen: código MIT, textos y gráficas CC BY-SA 4.0, datos de MapBiomas Colombia y límites del DANE con cita obligatoria de la fuente.
+Ver `LICENSE` y `LICENCIAS.md`. En resumen: el código y el diseño tienen **derechos reservados** desde la versión 3.0; están a la vista para comprobar los cálculos y evaluarlos. Los informes, las gráficas y las tablas que genera el visor son CC BY-SA 4.0. Los datos de MapBiomas Colombia y los límites del DANE exigen citar la fuente.
+
+Para usar el código en otro sitio o adaptarlo hay que pedir autorización escrita: faquingar18@gmail.com.
 
 ## Cómo citar
 
-Quintero Garzon, F. (2026). *La tierra que cambia: visor de cobertura y uso del suelo de Colombia* (Versión 2.1) [Aplicación web]. https://faiberquintero.github.io/la-tierra-que-cambia/
+Quintero Garzon, F. (2026). *La tierra que cambia: visor de cobertura y uso del suelo de Colombia* (Versión 3.0) [Aplicación web]. https://faiberquintero.github.io/la-tierra-que-cambia/
 
 ## Contacto
 

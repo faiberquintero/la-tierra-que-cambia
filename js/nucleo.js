@@ -15,11 +15,11 @@ export const AUTOR = {
     ['LinkedIn', 'https://www.linkedin.com/in/faiber-quintero-garzon-46a350180', 'faiber-quintero-garzon'],
     ['CvLAC (Minciencias)', 'https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0002077504', 'Hoja de vida'],
     ['Google Académico', 'https://scholar.google.com/citations?user=Al1AtO4AAAAJ&hl=es', 'Publicaciones'],
-    ['GitHub', 'https://github.com/faiberquintero', 'Código abierto'],
+    ['GitHub', 'https://github.com/faiberquintero', 'Código del visor'],
   ],
 };
 export const VISOR = {
-  nombre: 'La tierra que cambia', sub: 'Visor de cobertura y uso del suelo de Colombia', version: '2.1', anio: 2026, licencia: 'CC BY-SA 4.0',
+  nombre: 'La tierra que cambia', sub: 'Visor de cobertura y uso del suelo de Colombia', version: '3.0', anio: 2026, licencia: 'CC BY-SA 4.0',
   // Dirección pública del visor y de su código. En otro sitio propio se usa la dirección real de la página.
   codigo: 'https://github.com/faiberquintero/la-tierra-que-cambia',
   enlace: window.claude || !/^https?:/.test(location.protocol) || /claude/.test(location.hostname) ? 'https://faiberquintero.github.io/la-tierra-que-cambia/' : location.origin + location.pathname.replace(/index\.html$/, ''),
@@ -49,7 +49,7 @@ export const CLASES = {
   '1.2': ['Manglar', 5, 'Bosque de costa, siempre verde, que crece en suelos fangosos bajo la influencia de las mareas.'],
   '1.3': ['Bosque inundable', 6, 'Bosque junto a ríos y ciénagas que pasa parte del año bajo el agua.'],
   '1.4': ['Vegetación leñosa sobre arena', 49, 'Matorrales secos sobre suelos arenosos, sobre todo en La Guajira.'],
-  '2.1': ['Vegetación natural inundable, sin bosque', 11, 'Humedales, turberas y plantas de zonas pantanosas.'],
+  '2.1': ['Vegetación natural inundable sin bosque', 11, 'Humedales, turberas y plantas de zonas pantanosas.'],
   '2.2': ['Sabana y herbazal', 12, 'Pastos naturales con pocos árboles, como las sabanas de los Llanos.'],
   '2.3': ['Planicie salina de marea', 32, 'Terrenos costeros planos donde se acumula sal al evaporarse el agua de mar.'],
   '2.4': ['Afloramiento rocoso', 29, 'Roca expuesta con poca o ninguna vegetación, por lo general en laderas fuertes.'],
@@ -101,6 +101,8 @@ const miles = n => nf0.format(n).replace(/^(\d)(\d{3})$/, '$1.$2');
 export const n0 = v => miles(Math.round(Math.abs(v)));
 export const n1 = v => nf1.format(Math.abs(v));
 export const ha = v => Math.abs(v) >= 1e6 ? `${nf1.format(Math.abs(v) / 1e6)} millones de\u00a0ha` : `${n0(v)}\u00a0ha`;
+// Dos áreas grandes que se ven iguales al redondear se escriben completas.
+export const haPar = (a, b) => ha(a) === ha(b) && Math.round(a) !== Math.round(b) ? [`${n0(a)}\u00a0ha`, `${n0(b)}\u00a0ha`] : [ha(a), ha(b)];
 export const signo = v => (v > 0 ? '+' : v < 0 ? '−' : '');
 export const haS = v => Math.round(v) === 0 ? '0\u00a0ha' : signo(v) + ha(v);
 export const corto = v => {
@@ -119,7 +121,7 @@ export const canchas = v => {
   if (c < 10) return n0(c);
   const p = 10 ** Math.max(0, Math.floor(Math.log10(c)) - 1);
   const r = Math.round(c / p) * p;
-  return r >= 1e6 ? `${nf1.format(r / 1e6).replace(',0', '')} millones` : miles(r);
+  return r >= 1e6 ? `${nf1.format(r / 1e6).replace(',0', '')} millones de` : miles(r);
 };
 
 /* ---------- datos y territorios ---------- */
@@ -140,11 +142,13 @@ function completar(t) {
   return t;
 }
 
+// Nombres que en el archivo de MapBiomas vienen recortados o con un error de escritura; aquí se usan los del DANE.
+const NOMBRES = { '05148': 'El Carmen de Viboral', '05674': 'San Vicente Ferrer', '05697': 'El Santuario', 13600: 'Río Viejo', 15407: 'Villa de Leyva', 18410: 'La Montañita', 19418: 'López de Micay', 19548: 'Piendamó', 20045: 'Becerril', 23586: 'Purísima de la Concepción', 27050: 'Atrato', 27245: 'El Carmen de Atrato', 52224: 'Cuaspud Carlosama', 52258: 'El Tablón de Gómez', 52699: 'Santacruz', 68235: 'El Carmen de Chucurí', 86573: 'Puerto Leguízamo' };
 export async function cargar() {
   const [filas, topo] = await Promise.all([COLECCION.datos, COLECCION.mapa].map(traer));
   TOPO = topo;
   for (const r of filas) {
-    const nivel = r.c === 'CO' ? 'pais' : r.c[0] === 'D' ? 'dep' : 'mun', bog = r.c === 'D11';
+    r.m = NOMBRES[r.c] ?? r.m; const nivel = r.c === 'CO' ? 'pais' : r.c[0] === 'D' ? 'dep' : 'mun', bog = r.c === 'D11';
     const t = { id: r.c, nivel, m: r.m, d: r.d, dc: r.dc, s: r.s, ind: r.x === 'ti', resto: r.x === 'z' };
     if (nivel === 'pais') { t.nombre = 'Colombia, el país'; t.en = 'en Colombia, el país'; }
     else if (nivel === 'dep') { t.nombre = bog ? 'Bogotá, D. C.' : `Departamento de ${r.d}`; t.en = bog ? 'en Bogotá, D. C.' : `en el departamento de ${r.d}`; }

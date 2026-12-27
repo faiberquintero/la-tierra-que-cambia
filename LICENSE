@@ -1,21 +1,55 @@
-MIT License
+LA TIERRA QUE CAMBIA
+Visor de cobertura y uso del suelo de Colombia
+Copyright (c) 2026 Faiber Quintero Garzon. Todos los derechos reservados.
 
-Copyright (c) 2026 Faiber Quintero Garzon
+LICENCIA DE USO DEL CÓDIGO Y DEL DISEÑO (versión 3.0 y posteriores)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Qué cubre
+   El código fuente (carpetas js/, css/ y proceso/, y los archivos index.html y
+   sw.js), el diseño de las páginas, las reglas de análisis tal como están
+   escritas en el código, la estructura y la redacción de los documentos que el
+   visor genera, y el nombre y el ícono del visor. En adelante, «la obra».
+   Los datos de MapBiomas y del DANE, las librerías y las letras de terceros
+   tienen sus propias licencias: ver LICENCIAS.md.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Protección
+   La obra está protegida por el Convenio de Berna, la Decisión Andina 351 de
+   1993, la Ley 23 de 1982 y la Ley 1915 de 2018. La protección nace con la
+   creación y no depende de un registro. Que el código esté a la vista no
+   significa que sea de uso libre.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Qué se puede hacer sin pedir permiso
+   a) Usar el visor en su dirección oficial, sin costo y con cualquier fin,
+      incluidas alcaldías, gobernaciones, comunidades, universidades y empresas.
+   b) Descargar, imprimir, compartir, adaptar y publicar los informes, las
+      fichas, las gráficas, los videos y las tablas que genera el visor, con la
+      licencia Creative Commons Atribución-CompartirIgual 4.0 (CC BY-SA 4.0).
+   c) Leer el código para entender y comprobar cómo se hacen los cálculos.
+   d) Copiar y ejecutar el código en privado para evaluar la obra en una
+      convocatoria, una revisión académica o una auditoría.
+   e) Citar fragmentos breves con mención del autor y de la fuente.
+   f) Ver y bifurcar («fork») el repositorio dentro de GitHub, en los términos
+      de ese servicio.
+
+4. Qué necesita autorización previa y escrita del autor
+   a) Publicar o alojar la obra, completa o en parte, en otro sitio o aplicación.
+   b) Modificarla, traducirla, integrarla en otro producto o crear obras
+      derivadas para distribuirlas o ponerlas en servicio.
+   c) Explotarla comercialmente.
+   d) Quitar o cambiar los avisos de autoría, de fuente o de licencia.
+   e) Usar el nombre o el ícono del visor para identificar otro producto.
+
+5. Garantía y responsabilidad
+   La obra se entrega como está, sin garantía. Las cifras son indicativas y se
+   deben verificar antes de tomar decisiones. No es un producto oficial de
+   MapBiomas, de la Fundación Gaia Amazonas, del DANE ni de otra entidad.
+
+6. Versiones anteriores
+   Las versiones publicadas antes de la 3.0 se entregaron con licencia MIT y la
+   conservan. Esta licencia rige desde la versión 3.0.
+
+7. Autorizaciones ya otorgadas
+   Esta licencia no limita las autorizaciones que el autor firme por separado,
+   como las que exijan las bases de una convocatoria.
+
+Para pedir una autorización: faquingar18@gmail.com
