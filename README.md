@@ -44,6 +44,7 @@ Luego se abre `http://localhost:8000`. No necesita internet: las librerías y la
 | `lib/`, `letras/` | Librerías y letras de terceros, con sus licencias en `lib/LICENCIAS.txt` |
 | `datos/` | Áreas y transiciones de 1.496 unidades territoriales, límites y tipografía de los PDF |
 | `proceso/` | Código que genera los datos a partir de los archivos de MapBiomas |
+| `CAMBIOS.md`, `CITATION.cff` | Historial de versiones y datos para citar el visor |
 
 El correo y el WhatsApp también aparecen en el pie de página, dentro de `index.html`.
 

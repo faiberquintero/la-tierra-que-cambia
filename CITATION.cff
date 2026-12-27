@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Si usas este visor o sus informes, cítalo así. Cita también a MapBiomas Colombia como fuente de los datos."
+type: software
+title: "La tierra que cambia: visor de cobertura y uso del suelo de Colombia"
+version: "3.0"
+date-released: "2026-12-27"
+authors:
+  - family-names: "Quintero Garzon"
+    given-names: "Faiber"
+    orcid: "https://orcid.org/0009-0009-9304-8954"
+    affiliation: "Universidad Nacional Abierta y a Distancia (UNAD)"
+url: "https://faiberquintero.github.io/la-tierra-que-cambia/"
+repository-code: "https://github.com/faiberquintero/la-tierra-que-cambia"
+license-url: "https://github.com/faiberquintero/la-tierra-que-cambia/blob/main/LICENSE"
+keywords:
+  - cobertura del suelo
+  - MapBiomas Colombia
+  - deforestación
+  - planeación territorial
+  - Colombia
